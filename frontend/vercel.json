@@ -1,8 +1,49 @@
 {
-    "rewrites": [
-        {
-            "source": "/(.*)",
-            "destination": "/index.html"
-        }
-    ]
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/dashboard", "destination": "/index.html" },
+    { "source": "/my-day", "destination": "/index.html" },
+    { "source": "/calendar", "destination": "/index.html" },
+    { "source": "/routine", "destination": "/index.html" },
+    { "source": "/tasks", "destination": "/index.html" },
+    { "source": "/goals-habits", "destination": "/index.html" },
+    { "source": "/journal", "destination": "/index.html" },
+    { "source": "/memories", "destination": "/index.html" },
+    { "source": "/java-studio", "destination": "/index.html" },
+    { "source": "/coding-practice", "destination": "/index.html" },
+    { "source": "/learning-roadmap", "destination": "/index.html" },
+    { "source": "/health", "destination": "/index.html" },
+    { "source": "/water", "destination": "/index.html" },
+    { "source": "/sleep", "destination": "/index.html" },
+    { "source": "/weight", "destination": "/index.html" },
+    { "source": "/finance", "destination": "/index.html" },
+    { "source": "/savings", "destination": "/index.html" },
+    { "source": "/motivation", "destination": "/index.html" },
+    { "source": "/streaks", "destination": "/index.html" },
+    { "source": "/rewards", "destination": "/index.html" },
+    { "source": "/achievements", "destination": "/index.html" },
+    { "source": "/growth-tree", "destination": "/index.html" },
+    { "source": "/analytics", "destination": "/index.html" },
+    { "source": "/settings", "destination": "/index.html" },
+    { "source": "/profile", "destination": "/index.html" },
+    { "source": "/theme-settings", "destination": "/index.html" },
+    { "source": "/backup-export", "destination": "/index.html" },
+    { "source": "/trash", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/service-worker.js",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/manifest.json",
+      "headers": [
+        { "key": "Content-Type", "value": "application/manifest+json; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+      ]
+    }
+  ]
 }

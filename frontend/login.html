@@ -192,10 +192,21 @@
 
     applyTheme(getCachedTheme());
 
+    // Register updated SW so any stale cached rewrite is cleared immediately
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/service-worker.js', { updateViaCache: 'none' }).catch(() => {});
+    }
+
+    // Non-blocking session check — login form ALWAYS renders and stays usable even if API is unreachable
     if (getToken()) {
-      api.get('/api/auth/me')
-        .then(() => { window.location.replace('/dashboard'); })
-        .catch(() => setToken(null));
+      api.get('/api/auth/me', { noRedirect: true, timeoutMs: 5000 })
+        .then((session) => {
+          if (session && session.user) window.location.replace('/dashboard');
+          else setToken(null);
+        })
+        .catch((err) => {
+          if (err && (err.status === 401 || err.status === 403)) setToken(null);
+        });
     }
 
     const themeBtn = document.getElementById('auth-theme-toggle');

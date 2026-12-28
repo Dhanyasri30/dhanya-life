@@ -1,6 +1,7 @@
 import { API_BASE_URL } from './config.js';
 
 const TOKEN_KEY = 'mode365_auth_token';
+const DEFAULT_TIMEOUT_MS = 10000;
 
 export function getToken() {
   try {
@@ -17,11 +18,31 @@ export function setToken(token) {
   } catch {}
 }
 
-class ApiClientError extends Error {
+export function isAuthPage(pathname = window.location.pathname) {
+  const clean = String(pathname || '').replace(/\/+$/, '');
+  return clean === '/login' || clean === '/login.html' || clean === '/register' || clean === '/register.html';
+}
+
+export class ApiClientError extends Error {
   constructor(message, status, fieldErrors = null) {
     super(message);
     this.status = status;
     this.fieldErrors = fieldErrors;
+  }
+}
+
+async function fetchWithTimeout(url, init, timeoutMs = DEFAULT_TIMEOUT_MS) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } catch (err) {
+    if (err && err.name === 'AbortError') {
+      throw new ApiClientError('Request timed out. The backend server may be offline or waking up.', 504);
+    }
+    throw new ApiClientError('Unable to reach the server. Please check your connection or API URL.', 0);
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -33,11 +54,15 @@ async function request(method, path, body = null, options = {}) {
     if (token) headers.Authorization = `Bearer ${token}`;
   }
 
-  const res = await fetch(`${API_BASE_URL}${path}`, {
-    method,
-    headers,
-    body: body !== null ? JSON.stringify(body) : undefined
-  });
+  const res = await fetchWithTimeout(
+    `${API_BASE_URL}${path}`,
+    {
+      method,
+      headers,
+      body: body !== null ? JSON.stringify(body) : undefined
+    },
+    options.timeoutMs || DEFAULT_TIMEOUT_MS
+  );
 
   if (options.raw) {
     if (!res.ok) {
@@ -52,17 +77,23 @@ async function request(method, path, body = null, options = {}) {
   }
 
   const contentType = res.headers.get('content-type') || '';
-  const data = contentType.includes('application/json') ? await res.json() : null;
+  const isJson = contentType.includes('application/json');
+  const data = isJson ? await res.json().catch(() => null) : null;
 
   if (!res.ok) {
-    if (res.status === 401 && !options.skipAuth) {
+    if (res.status === 401 && !options.skipAuth && !options.noRedirect) {
       setToken(null);
-      if (!window.location.pathname.endsWith('/login') && !window.location.pathname.endsWith('/login.html')) {
+      if (!isAuthPage()) {
         window.location.replace('/login');
       }
     }
     const msg = (data && data.message) || `Request failed (${res.status})`;
     throw new ApiClientError(msg, res.status, data && data.fieldErrors);
+  }
+
+  // Guard against misconfigured SPA rewrites returning HTML 200 for /api/* requests
+  if (res.status !== 204 && !isJson) {
+    throw new ApiClientError('API returned an unexpected non-JSON response. Please check your backend API configuration.', 502);
   }
   return data;
 }
@@ -72,18 +103,18 @@ async function upload(method, path, formData) {
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
 
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await fetchWithTimeout(`${API_BASE_URL}${path}`, {
     method,
     headers,
     body: formData
-  });
+  }, 30000);
 
   const contentType = res.headers.get('content-type') || '';
-  const data = contentType.includes('application/json') ? await res.json() : null;
+  const data = contentType.includes('application/json') ? await res.json().catch(() => null) : null;
   if (!res.ok) {
     if (res.status === 401) {
       setToken(null);
-      if (!window.location.pathname.endsWith('/login') && !window.location.pathname.endsWith('/login.html')) {
+      if (!isAuthPage()) {
         window.location.replace('/login');
       }
     }
@@ -97,7 +128,7 @@ async function fetchBlob(path) {
   const headers = {};
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
-  const res = await fetch(`${API_BASE_URL}${path}`, { method: 'GET', headers });
+  const res = await fetchWithTimeout(`${API_BASE_URL}${path}`, { method: 'GET', headers }, 20000);
   if (!res.ok) {
     throw new ApiClientError(`Could not load media (${res.status})`, res.status);
   }

@@ -33,6 +33,7 @@ import { renderProfile } from './modules/profile.js';
 import { renderBackupExport } from './modules/backup-export.js';
 import { renderTrash } from './modules/trash.js';
 import { renderPlannedModule } from './modules/planned-module.js';
+import { escapeHtml } from './utils/escape.js';
 
 function renderWorkspace(meta) {
   const workspace = document.getElementById('workspace');
@@ -133,45 +134,81 @@ function renderWorkspace(meta) {
   }
 }
 
+function showBootState({ title, message, showRetry = true, showLogin = true }) {
+  const loader = document.getElementById('boot-loader');
+  if (!loader) return;
+  loader.classList.remove('hidden');
+  loader.innerHTML = `
+    <img src="/assets/icons/logo.svg" alt="DHANYA" width="52" height="52">
+    <h2 style="font-size:1.25rem;margin-top:8px;">${escapeHtml(title)}</h2>
+    <p style="max-width:420px;text-align:center;color:var(--text-secondary);font-size:0.9rem;line-height:1.5;">${escapeHtml(message)}</p>
+    <div class="row" style="margin-top:12px;gap:10px;justify-content:center;">
+      ${showLogin ? '<a href="/login.html" class="btn btn-primary btn-sm">Go to Sign In</a>' : ''}
+      ${showRetry ? '<button type="button" class="btn btn-secondary btn-sm" id="boot-retry-btn">Retry</button>' : ''}
+    </div>
+  `;
+  loader.querySelector('#boot-retry-btn')?.addEventListener('click', () => window.location.reload());
+}
+
 async function bootstrap() {
-  const storedNav = getStoredNavState();
-  if (storedNav) {
-    setState({
-      sidebarCollapsed: !!storedNav.sidebarCollapsed,
-      expandedGroups: { ...state.expandedGroups, ...(storedNav.expandedGroups || {}) }
+  try {
+    const storedNav = getStoredNavState();
+    if (storedNav) {
+      setState({
+        sidebarCollapsed: !!storedNav.sidebarCollapsed,
+        expandedGroups: { ...state.expandedGroups, ...(storedNav.expandedGroups || {}) }
+      });
+    }
+
+    const { session, redirected, reason, error } = await loadSession();
+    if (redirected) return;
+    if (!session) {
+      if (reason === 'error') {
+        const msg = (error && error.message) || 'Unable to verify your session with the backend server.';
+        showBootState({ title: 'Could not connect to DHANYA', message: msg, showRetry: true, showLogin: true });
+      } else {
+        showBootState({ title: 'Sign in to DHANYA', message: 'Please sign in to continue to your personal workspace.', showRetry: false, showLogin: true });
+      }
+      return;
+    }
+
+    document.getElementById('sidebar-backdrop')?.addEventListener('click', () => {
+      setState({ mobileSidebarOpen: false });
+    });
+
+    subscribe(() => syncShellClasses());
+
+    document.getElementById('boot-loader')?.classList.add('hidden');
+    document.getElementById('app-shell')?.classList.remove('hidden');
+
+    initRouter(renderWorkspace);
+
+    // Fetch public backend health status in the background without blocking startup
+    api.get('/api/health', { skipAuth: true, noRedirect: true, timeoutMs: 5000 })
+      .then((health) => setState({ apiHealth: health }))
+      .catch(() => {});
+
+    // Register PWA Service Worker with updateViaCache: 'none'
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/service-worker.js', { updateViaCache: 'none' })
+        .then((reg) => reg.update().catch(() => {}))
+        .catch(() => {});
+    }
+    window.addEventListener('offline', () => {
+      import('./utils/toast.js').then(({ showToast }) => showToast('You are offline. Viewing cached app shell.', 'info', 4500));
+    });
+    window.addEventListener('online', () => {
+      import('./utils/toast.js').then(({ showToast }) => showToast('Back online! Connected to DHANYA.', 'success', 3000));
+    });
+  } catch (err) {
+    console.error('DHANYA startup error:', err);
+    showBootState({
+      title: 'Startup issue detected',
+      message: (err && err.message) || 'An unexpected error occurred while starting DHANYA.',
+      showRetry: true,
+      showLogin: true
     });
   }
-
-  const session = await loadSession();
-  if (!session) return;
-
-  // Fetch public backend health status for dashboard diagnostics
-  try {
-    const health = await api.get('/api/health', { skipAuth: true });
-    setState({ apiHealth: health });
-  } catch {}
-
-  document.getElementById('sidebar-backdrop')?.addEventListener('click', () => {
-    setState({ mobileSidebarOpen: false });
-  });
-
-  subscribe(() => syncShellClasses());
-
-  document.getElementById('boot-loader')?.classList.add('hidden');
-  document.getElementById('app-shell')?.classList.remove('hidden');
-
-  initRouter(renderWorkspace);
-
-  // Register PWA Service Worker & listen for connectivity changes
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/service-worker.js').catch(() => {});
-  }
-  window.addEventListener('offline', () => {
-    import('./utils/toast.js').then(({ showToast }) => showToast('You are offline. Viewing cached app shell.', 'info', 4500));
-  });
-  window.addEventListener('online', () => {
-    import('./utils/toast.js').then(({ showToast }) => showToast('Back online! Connected to DHANYA.', 'success', 3000));
-  });
 }
 
 bootstrap();

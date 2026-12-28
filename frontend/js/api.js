@@ -1,4 +1,4 @@
-import { API_BASE_URL } from './config.js';
+import { API_BASE_URL, IS_LOCAL_HOST } from './config.js';
 
 const TOKEN_KEY = 'mode365_auth_token';
 const DEFAULT_TIMEOUT_MS = 10000;
@@ -87,7 +87,20 @@ async function request(method, path, body = null, options = {}) {
         window.location.replace('/login');
       }
     }
-    const msg = (data && data.message) || `Request failed (${res.status})`;
+    let msg = data && data.message;
+    if (!msg) {
+      if (res.status === 404 && !API_BASE_URL && !IS_LOCAL_HOST && String(path).startsWith('/api/')) {
+        msg = 'Backend API is not connected (HTTP 404). The Spring Boot backend must be deployed separately and configured via API_BASE_URL or a /api/* rewrite in vercel.json.';
+      } else if (res.status === 404 && String(path).startsWith('/api/auth/')) {
+        msg = 'Authentication endpoint not found on the configured backend server (HTTP 404). Verify API_BASE_URL.';
+      } else if (res.status === 404) {
+        msg = 'The requested record or endpoint was not found (HTTP 404).';
+      } else if (res.status === 502 || res.status === 503 || res.status === 504) {
+        msg = 'The DHANYA backend server is temporarily unavailable or starting up. Please try again in a moment.';
+      } else {
+        msg = `Request failed (${res.status})`;
+      }
+    }
     throw new ApiClientError(msg, res.status, data && data.fieldErrors);
   }
 

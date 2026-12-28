@@ -9,7 +9,13 @@ export const BRAND = {
   logo: '/assets/icons/logo.svg'
 };
 
-export const API_BASE_URL = window.MODE365_API_BASE || '';
+// Backend API Base URL:
+// - Locally (localhost / 127.0.0.1), leave empty so frontend/server.js proxies /api/* to Spring Boot.
+// - In production (e.g., Vercel), set window.DHANYA_API_BASE (or window.MODE365_API_BASE) in index/login/register.html
+//   to your publicly deployed Spring Boot URL (e.g., https://dhanya-api.onrender.com), OR configure a /api/* rewrite in vercel.json.
+const _rawApiBase = (typeof window !== 'undefined' && (window.DHANYA_API_BASE || window.MODE365_API_BASE)) || '';
+export const API_BASE_URL = String(_rawApiBase).trim().replace(/\/+$/, '');
+export const IS_LOCAL_HOST = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
 
 export const NAV_GROUPS = [
   {

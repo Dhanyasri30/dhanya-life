@@ -1,0 +1,584 @@
+/* 365 MODE — Memories & Moments Scrapbook Styles */
+
+.mem-hero-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-grid);
+}
+
+.mem-stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px;
+}
+.mem-stat-card .mem-stat-val {
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--text-primary);
+}
+.mem-stat-card .mem-stat-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.mem-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mem-filter-grid {
+  display: grid;
+  grid-template-columns: 2fr repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.mem-filter-grid-secondary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  gap: 10px;
+  align-items: center;
+}
+
+/* Timeline grouping */
+.mem-timeline-group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.mem-group-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  letter-spacing: 0.02em;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.mem-group-heading .mem-group-count {
+  font-size: 0.72rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg-surface-hover);
+  color: var(--text-muted);
+}
+
+.mem-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.mem-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+  cursor: pointer;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+.mem-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+}
+
+.mem-card-cover {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: var(--bg-input);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mem-card-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.45s ease;
+}
+.mem-card:hover .mem-card-cover img {
+  transform: scale(1.04);
+}
+.mem-card-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+.mem-card-placeholder svg {
+  width: 28px;
+  height: 28px;
+  opacity: 0.55;
+}
+.mem-photo-badge {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(10, 12, 18, 0.76);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  backdrop-filter: blur(6px);
+}
+.mem-photo-badge svg {
+  width: 13px;
+  height: 13px;
+}
+.mem-fav-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(10, 12, 18, 0.58);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+.mem-fav-btn:hover {
+  transform: scale(1.08);
+  background: rgba(10, 12, 18, 0.82);
+}
+.mem-fav-btn.is-fav {
+  color: #f43f5e;
+  border-color: rgba(244, 63, 94, 0.55);
+}
+.mem-fav-btn.is-fav svg {
+  fill: #f43f5e;
+}
+.mem-fav-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.mem-card-body {
+  padding: 15px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+.mem-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+.mem-card-title {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.mem-card-desc {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  line-height: 1.48;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.mem-card-foot {
+  margin-top: auto;
+  padding-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.73rem;
+  color: var(--text-muted);
+}
+.mem-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--bg-surface-hover);
+  color: var(--text-secondary);
+  font-size: 0.73rem;
+}
+.mem-meta-pill svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* Detail view */
+.mem-detail-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.mem-story-text {
+  white-space: pre-wrap;
+  line-height: 1.65;
+  color: var(--text-primary);
+  font-size: 0.96rem;
+}
+
+/* Masonry photo gallery */
+.mem-masonry {
+  column-count: 3;
+  column-gap: 14px;
+}
+.mem-photo-tile {
+  break-inside: avoid;
+  margin-bottom: 14px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+.mem-photo-img-wrap {
+  position: relative;
+  cursor: zoom-in;
+  background: var(--bg-input);
+  overflow: hidden;
+}
+.mem-photo-img-wrap img {
+  width: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+.mem-photo-img-wrap:hover img {
+  transform: scale(1.03);
+}
+.mem-photo-caption-bar {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mem-photo-caption-text {
+  font-size: 0.84rem;
+  color: var(--text-primary);
+  line-height: 1.4;
+}
+.mem-photo-info-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.71rem;
+  color: var(--text-muted);
+}
+
+/* Upload preview strip inside modal */
+.mem-dropzone {
+  border: 2px dashed var(--border-default);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  text-align: center;
+  background: var(--bg-input);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+.mem-dropzone:hover,
+.mem-dropzone.is-drag {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.mem-preview-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.mem-preview-item {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+}
+.mem-preview-thumb {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: var(--bg-input);
+  overflow: hidden;
+}
+.mem-preview-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mem-preview-remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(15, 18, 28, 0.78);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.mem-preview-caption {
+  padding: 8px;
+}
+
+/* Albums */
+.mem-album-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.mem-album-card {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  cursor: pointer;
+  transition: transform var(--transition-fast), border-color var(--transition-fast);
+  display: flex;
+  flex-direction: column;
+}
+.mem-album-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+.mem-album-cover {
+  aspect-ratio: 16 / 9;
+  background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.18), rgba(236, 72, 153, 0.14));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.mem-album-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mem-album-body {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+/* Recap */
+.mem-month-highlights {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+.mem-hl-thumb {
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--bg-input);
+  cursor: zoom-in;
+}
+.mem-hl-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mem-month-bars {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 8px;
+  align-items: end;
+  min-height: 120px;
+}
+.mem-month-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+.mem-month-bar-wrap {
+  width: 100%;
+  height: 82px;
+  background: var(--bg-input);
+  border-radius: 6px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+.mem-month-bar-fill {
+  width: 100%;
+  background: linear-gradient(180deg, var(--accent), rgba(236, 72, 153, 0.85));
+  border-radius: 6px 6px 0 0;
+  transition: height 0.4s ease;
+}
+
+/* Fullscreen Lightbox */
+.mem-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(6, 8, 14, 0.94);
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  color: #f8fafc;
+}
+.mem-lb-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.mem-lb-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mem-lb-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.mem-lb-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+.mem-lb-stage {
+  position: relative;
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.mem-lb-stage img {
+  max-width: 92vw;
+  max-height: 72vh;
+  object-fit: contain;
+  border-radius: 8px;
+  transition: transform 0.2s ease;
+  transform-origin: center center;
+}
+.mem-lb-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(15, 23, 42, 0.72);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 2;
+}
+.mem-lb-nav.prev { left: 16px; }
+.mem-lb-nav.next { right: 16px; }
+.mem-lb-foot {
+  padding: 12px 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+}
+
+/* Calendar memory indicator */
+.cal-mem-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #ec4899;
+}
+.cal-mem-indicator svg {
+  width: 11px;
+  height: 11px;
+}
+
+/* Responsive */
+@media (max-width: 1100px) {
+  .mem-card-grid,
+  .mem-album-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mem-masonry {
+    column-count: 2;
+  }
+  .mem-filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mem-filter-grid-secondary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mem-hero-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .mem-card-grid,
+  .mem-album-grid {
+    grid-template-columns: 1fr;
+  }
+  .mem-masonry {
+    column-count: 1;
+  }
+  .mem-filter-grid,
+  .mem-filter-grid-secondary,
+  .mem-preview-list {
+    grid-template-columns: 1fr;
+  }
+  .mem-month-highlights {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .mem-month-bars {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}

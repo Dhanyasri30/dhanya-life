@@ -1,0 +1,109 @@
+/* Responsive Breakpoints: Laptop, Tablet, Mobile */
+
+@media (max-width: 1160px) {
+  .grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .theme-studio {
+    grid-template-columns: 1fr;
+  }
+  .theme-preview-sticky {
+    position: static;
+  }
+}
+
+@media (max-width: 960px) {
+  .auth-page {
+    grid-template-columns: 1fr;
+  }
+  .auth-visual {
+    display: none;
+  }
+  .auth-panel {
+    padding: 72px 20px 32px;
+  }
+  .grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sidebar {
+    transform: translateX(-100%);
+    width: var(--sidebar-width) !important;
+  }
+  .app-shell.mobile-sidebar-open .sidebar {
+    transform: translateX(0);
+    box-shadow: var(--shadow-lg);
+  }
+  .main-area,
+  .app-shell.sidebar-collapsed .main-area {
+    margin-left: 0;
+  }
+  .mobile-menu-btn {
+    display: inline-grid;
+  }
+  .sidebar-collapse-btn {
+    display: none;
+  }
+  .app-shell.sidebar-collapsed .brand-text,
+  .app-shell.sidebar-collapsed .nav-label,
+  .app-shell.sidebar-collapsed .nav-group-header,
+  .app-shell.sidebar-collapsed .nav-phase-pill,
+  .app-shell.sidebar-collapsed .nav-phase-dot {
+    display: revert;
+  }
+  .app-shell.sidebar-collapsed .nav-item {
+    justify-content: flex-start;
+    padding: 8.5px 11px;
+  }
+}
+
+@media (max-width: 680px) {
+  .top-header {
+    padding: 0 14px;
+    gap: 10px;
+  }
+  .header-date,
+  .user-trigger-name {
+    display: none;
+  }
+  .workspace {
+    padding: 16px 14px 28px;
+  }
+  .grid-2,
+  .grid-3,
+  .grid-4,
+  .form-grid,
+  .option-grid,
+  .feature-checklist {
+    grid-template-columns: 1fr;
+  }
+  .hero-banner {
+    padding: 20px;
+  }
+  .hero-banner h1 {
+    font-size: 1.55rem;
+  }
+  .page-header h1 {
+    font-size: 1.35rem;
+  }
+  .auth-card {
+    padding: 24px 20px;
+  }
+  .kv-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .kv-val {
+    text-align: left;
+  }
+  .toast-container {
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+  }
+  .toast {
+    min-width: 0;
+    max-width: none;
+    width: 100%;
+  }
+}

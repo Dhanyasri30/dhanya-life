@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="dhanyaGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="55%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#8B5CF6"/>
+    </linearGradient>
+    <linearGradient id="dhanyaGlow" x1="16" y1="12" x2="48" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#E0E7FF" stop-opacity="0.92"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="url(#dhanyaGrad)"/>
+  <circle cx="32" cy="32" r="22" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.5"/>
+  <path d="M22 17H32.5C40.5 17 46 22.8 46 32C46 41.2 40.5 47 32.5 47H22V17Z" stroke="url(#dhanyaGlow)" stroke-width="4.2" stroke-linejoin="round"/>
+  <path d="M28 24.5H32C36.1 24.5 39 27.6 39 32C39 36.4 36.1 39.5 32 39.5H28V24.5Z" fill="#FFFFFF" fill-opacity="0.2"/>
+  <circle cx="28" cy="32" r="2.6" fill="#FFFFFF"/>
+</svg>

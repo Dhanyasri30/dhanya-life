@@ -1,0 +1,28 @@
+# Environment & secrets
+.env
+*.local.yml
+*.pem
+*.key
+
+# Java / Maven
+backend/target/
+*.class
+*.log
+*.jar
+!**/maven-wrapper.jar
+
+# Local H2 dev database
+backend/data/
+data/
+
+# Node / Frontend
+node_modules/
+npm-debug.log*
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+desktop.ini

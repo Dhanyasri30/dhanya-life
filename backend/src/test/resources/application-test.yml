@@ -1,0 +1,22 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:mode365test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+app:
+  jwt:
+    secret: TestOnlyJwtSecretKey-For365ModeAutomatedTests-2027LifeOS-1234567890
+    expiration-ms: 3600000
+  memories:
+    provider: local
+    storage-dir: ./target/test-memory-photos
+    max-photo-bytes: 10485760
+    max-photos-per-memory: 20

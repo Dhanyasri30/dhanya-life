@@ -1,0 +1,17 @@
+{
+  "name": "DHANYA — My Life. My Journey. My Space.",
+  "short_name": "DHANYA",
+  "description": "My Life. My Journey. My Space.",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#090D18",
+  "theme_color": "#4F46E5",
+  "icons": [
+    {
+      "src": "/assets/icons/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

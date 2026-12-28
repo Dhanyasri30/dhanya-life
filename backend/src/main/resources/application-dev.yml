@@ -1,0 +1,17 @@
+# Local development profile: PostgreSQL-compatible persistent H2 file DB
+# Allows running 365 MODE locally before installing PostgreSQL or Docker.
+# Switch to real PostgreSQL anytime with SPRING_PROFILES_ACTIVE=postgres.
+spring:
+  datasource:
+    url: jdbc:h2:file:./data/mode365db;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;AUTO_SERVER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  h2:
+    console:
+      enabled: false
+
+app:
+  jwt:
+    # Development-only fallback secret; always set JWT_SECRET env var in production!
+    secret: ${JWT_SECRET:365ModeDevOnlySigningKey-ChangeInProduction-2027LifeOS-9876543210}

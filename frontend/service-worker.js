@@ -1,7 +1,7 @@
 /**
  * DHANYA Service Worker — Offline App Shell Cache (Network-first, zero rewrite poisoning)
  */
-const CACHE_NAME = 'dhanya-shell-v4';
+const CACHE_NAME = 'dhanya-shell-v5';
 const SHELL_ASSETS = [
   '/assets/icons/logo.svg',
   '/css/variables.css',

@@ -31,18 +31,38 @@ export class ApiClientError extends Error {
   }
 }
 
-async function fetchWithTimeout(url, init, timeoutMs = DEFAULT_TIMEOUT_MS) {
+async function fetchWithTimeout(url, init, timeoutMs = DEFAULT_TIMEOUT_MS, externalSignal = null) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
+  const onExternalAbort = () => controller.abort();
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      clearTimeout(timer);
+      const abortErr = new ApiClientError('Request cancelled.', 0);
+      abortErr.aborted = true;
+      throw abortErr;
+    }
+    externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+  }
   try {
     return await fetch(url, { ...init, signal: controller.signal });
   } catch (err) {
     if (err && err.name === 'AbortError') {
+      if (!timedOut && externalSignal && externalSignal.aborted) {
+        const abortErr = new ApiClientError('Request cancelled.', 0);
+        abortErr.aborted = true;
+        throw abortErr;
+      }
       throw new ApiClientError('Request timed out. The backend server may be waking up (first request can take ~50s) or offline.', 504);
     }
     throw new ApiClientError('Unable to reach the server. Please check your connection or API URL.', 0);
   } finally {
     clearTimeout(timer);
+    if (externalSignal) externalSignal.removeEventListener('abort', onExternalAbort);
   }
 }
 
@@ -61,7 +81,8 @@ async function request(method, path, body = null, options = {}) {
       headers,
       body: body !== null ? JSON.stringify(body) : undefined
     },
-    options.timeoutMs || DEFAULT_TIMEOUT_MS
+    options.timeoutMs || DEFAULT_TIMEOUT_MS,
+    options.signal || null
   );
 
   if (options.raw) {

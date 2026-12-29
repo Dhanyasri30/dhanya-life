@@ -14,5 +14,5 @@ COPY --from=build --chown=mode365:mode365 /app/target/*.jar app.jar
 USER mode365
 EXPOSE 8080
 ENV SPRING_PROFILES_ACTIVE=postgres
-ENV JAVA_TOOL_OPTIONS="-Xms128m -Xmx320m -XX:MaxMetaspaceSize=160m"
+ENV JAVA_TOOL_OPTIONS="-Xms128m -Xmx320m -XX:MaxMetaspaceSize=160m -XX:TieredStopAtLevel=1"
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

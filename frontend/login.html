@@ -167,6 +167,7 @@
           <button type="submit" id="login-submit" class="btn btn-primary" style="width:100%;margin-top:4px;height:44px;font-size:0.95rem;">
             Sign In
           </button>
+          <p id="login-status-hint" class="hidden" style="text-align:center;font-size:0.82rem;color:var(--text-secondary);margin:0;"></p>
         </form>
 
         <p class="dhanya-auth-footer">
@@ -198,8 +199,9 @@
     }
 
     // Non-blocking session check — login form ALWAYS renders and stays usable even if API is unreachable
+    const sessionCheckController = new AbortController();
     if (getToken()) {
-      api.get('/api/auth/me', { noRedirect: true, timeoutMs: 5000 })
+      api.get('/api/auth/me', { noRedirect: true, timeoutMs: 8000, signal: sessionCheckController.signal })
         .then((session) => {
           if (session && session.user) window.location.replace('/dashboard');
           else setToken(null);
@@ -260,10 +262,31 @@
       }
       if (!valid) return;
 
+      sessionCheckController.abort();
+      const statusHint = document.getElementById('login-status-hint');
       submitBtn.disabled = true;
       submitBtn.innerHTML = '<span class="spinner"></span><span>Signing in...</span>';
+      if (statusHint) {
+        statusHint.textContent = '';
+        statusHint.classList.add('hidden');
+      }
+      const wakeTimer1 = setTimeout(() => {
+        if (statusHint) {
+          statusHint.textContent = 'Waking up DHANYA server... please wait a moment.';
+          statusHint.classList.remove('hidden');
+        }
+      }, 3500);
+      const wakeTimer2 = setTimeout(() => {
+        if (statusHint) {
+          statusHint.textContent = 'First sign-in after idle sleep can take up to 50 seconds on Render free tier.';
+          statusHint.classList.remove('hidden');
+        }
+      }, 10000);
       try {
-        const res = await api.post('/api/auth/login', { email, password }, { skipAuth: true });
+        const res = await api.post('/api/auth/login', { email, password }, { skipAuth: true, timeoutMs: 60000 });
+        if (!res || !res.token || !res.user) {
+          throw new Error('Authentication response was incomplete. Please try again.');
+        }
         setToken(res.token);
         if (res.settings && res.settings.theme) {
           saveCachedTheme(res.settings.theme);
@@ -274,6 +297,9 @@
       } catch (err) {
         setError(err.message || 'Unable to sign in. Please verify your credentials.');
       } finally {
+        clearTimeout(wakeTimer1);
+        clearTimeout(wakeTimer2);
+        if (statusHint) statusHint.classList.add('hidden');
         submitBtn.disabled = false;
         submitBtn.innerHTML = 'Sign In';
       }

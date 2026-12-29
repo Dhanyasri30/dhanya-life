@@ -95,17 +95,24 @@ public class GamificationService {
     @Transactional
     public RewardsResponse syncAndGetRewards(UUID userId) {
         UserSettings s = settingsService.getOrThrowSettings(userId);
+        // Load existing reward rows ONCE to avoid N+1 existsByUserIdAndRewardKey queries in loops
+        List<RewardTransaction> existingTx = rewardRepo.findByUserIdOrderByCreatedAtDesc(userId);
+        Set<String> existingKeys = existingTx.stream()
+                .map(RewardTransaction::getRewardKey)
+                .collect(Collectors.toCollection(HashSet::new));
+        boolean addedAny = false;
+
         List<Task> tasks = taskRepo.findByUserIdOrderByTaskDateDescSortOrderAscCreatedAtAsc(userId);
         Map<LocalDate, List<Task>> tasksByDate = tasks.stream().collect(Collectors.groupingBy(Task::getTaskDate));
 
         for (Task t : tasks) {
             if ("COMPLETED".equals(t.getStatus())) {
-                grantOnce(userId, "TASK:" + t.getId(), "TASK", s.getStarsPerTask(), 20, "Completed task: " + t.getTitle());
+                addedAny |= grantOnce(userId, existingKeys, "TASK:" + t.getId(), "TASK", s.getStarsPerTask(), 20, "Completed task: " + t.getTitle());
             }
         }
         for (Map.Entry<LocalDate, List<Task>> e : tasksByDate.entrySet()) {
             if (!e.getValue().isEmpty() && e.getValue().stream().allMatch(t -> "COMPLETED".equals(t.getStatus()))) {
-                grantOnce(userId, "ALL_TASKS:" + e.getKey(), "TASK_BONUS", s.getStarsAllTasksBonus(), 25,
+                addedAny |= grantOnce(userId, existingKeys, "ALL_TASKS:" + e.getKey(), "TASK_BONUS", s.getStarsAllTasksBonus(), 25,
                         "Completed all planned tasks on " + e.getKey());
             }
         }
@@ -113,7 +120,7 @@ public class GamificationService {
         // Daily reviews
         for (DailyPlan p : planRepo.findByUserIdAndPlanDateBetweenOrderByPlanDateDesc(userId, LocalDate.of(2020, 1, 1), LocalDate.of(2100, 12, 31))) {
             if (p.isReviewCompleted()) {
-                grantOnce(userId, "REVIEW:" + p.getPlanDate(), "DAILY_REVIEW", s.getStarsPerDailyReview(), 15,
+                addedAny |= grantOnce(userId, existingKeys, "REVIEW:" + p.getPlanDate(), "DAILY_REVIEW", s.getStarsPerDailyReview(), 15,
                         "Completed nightly review on " + p.getPlanDate());
             }
         }
@@ -123,38 +130,40 @@ public class GamificationService {
         Map<LocalDate, Long> javaByDate = topics.stream()
                 .filter(t -> "COMPLETED".equals(t.getStatus()) && t.getDateLearned() != null)
                 .collect(Collectors.groupingBy(LearningTopic::getDateLearned, Collectors.counting()));
-        javaByDate.forEach((d, cnt) -> {
-            long pairs = cnt / 2;
+        for (Map.Entry<LocalDate, Long> entry : javaByDate.entrySet()) {
+            LocalDate d = entry.getKey();
+            long pairs = entry.getValue() / 2;
             for (long i = 1; i <= pairs; i++) {
-                grantOnce(userId, "JAVA_PAIR:" + d + ":" + i, "JAVA", s.getStarsPerJavaPair(), 30,
+                addedAny |= grantOnce(userId, existingKeys, "JAVA_PAIR:" + d + ":" + i, "JAVA", s.getStarsPerJavaPair(), 30,
                         "Completed 2 Java topics on " + d);
             }
-        });
+        }
 
         // Coding problems (award per pair solved on same date)
         List<CodingProblem> problems = codingRepo.findByUserIdOrderByAttemptDateDescCreatedAtDesc(userId);
         Map<LocalDate, Long> codingByDate = problems.stream()
                 .filter(p -> p.isSolved() && p.getSolvedDate() != null)
                 .collect(Collectors.groupingBy(CodingProblem::getSolvedDate, Collectors.counting()));
-        codingByDate.forEach((d, cnt) -> {
-            long pairs = cnt / 2;
+        for (Map.Entry<LocalDate, Long> entry : codingByDate.entrySet()) {
+            LocalDate d = entry.getKey();
+            long pairs = entry.getValue() / 2;
             for (long i = 1; i <= pairs; i++) {
-                grantOnce(userId, "CODING_PAIR:" + d + ":" + i, "CODING", s.getStarsPerCodingPair(), 30,
+                addedAny |= grantOnce(userId, existingKeys, "CODING_PAIR:" + d + ":" + i, "CODING", s.getStarsPerCodingPair(), 30,
                         "Solved 2 coding problems on " + d);
             }
-        });
+        }
 
         // Health water target reached
         Map<LocalDate, Integer> waterByDate = new HashMap<>();
         for (WaterLog w : waterRepo.findByUserIdOrderByLogDateDescCreatedAtDesc(userId)) {
             waterByDate.merge(w.getLogDate(), w.getAmountMl(), Integer::sum);
         }
-        waterByDate.forEach((d, ml) -> {
-            if (ml >= s.getWaterTargetMl()) {
-                grantOnce(userId, "WATER_GOAL:" + d, "HEALTH", s.getStarsPerHealthTarget(), 15,
-                        "Reached " + s.getWaterTargetMl() + " ml water target on " + d);
+        for (Map.Entry<LocalDate, Integer> entry : waterByDate.entrySet()) {
+            if (entry.getValue() >= s.getWaterTargetMl()) {
+                addedAny |= grantOnce(userId, existingKeys, "WATER_GOAL:" + entry.getKey(), "HEALTH", s.getStarsPerHealthTarget(), 15,
+                        "Reached " + s.getWaterTargetMl() + " ml water target on " + entry.getKey());
             }
-        });
+        }
 
         // Monthly savings target achieved
         Map<String, BigDecimal> savingsByYm = new HashMap<>();
@@ -164,15 +173,17 @@ public class GamificationService {
         }
         BigDecimal monthlyTarget = s.getMonthlySavingsTarget();
         if (monthlyTarget.compareTo(BigDecimal.ZERO) > 0) {
-            savingsByYm.forEach((ym, sum) -> {
-                if (sum.compareTo(monthlyTarget) >= 0) {
-                    grantOnce(userId, "SAVINGS_MONTH:" + ym, "SAVINGS", s.getStarsMonthlySavings(), 50,
-                            "Achieved monthly savings target for " + ym);
+            for (Map.Entry<String, BigDecimal> entry : savingsByYm.entrySet()) {
+                if (entry.getValue().compareTo(monthlyTarget) >= 0) {
+                    addedAny |= grantOnce(userId, existingKeys, "SAVINGS_MONTH:" + entry.getKey(), "SAVINGS", s.getStarsMonthlySavings(), 50,
+                            "Achieved monthly savings target for " + entry.getKey());
                 }
-            });
+            }
         }
 
-        List<RewardTransaction> allTx = rewardRepo.findByUserIdOrderByCreatedAtDesc(userId);
+        List<RewardTransaction> allTx = addedAny
+                ? rewardRepo.findByUserIdOrderByCreatedAtDesc(userId)
+                : existingTx;
         int totalStars = allTx.stream().mapToInt(RewardTransaction::getStarsDelta).sum();
         int totalXp = allTx.stream().mapToInt(RewardTransaction::getXpDelta).sum();
         int mult = Math.max(10, s.getXpLevelMultiplier());
@@ -209,9 +220,9 @@ public class GamificationService {
         return syncAndGetRewards(userId);
     }
 
-    private void grantOnce(UUID userId, String key, String source, int stars, int xp, String desc) {
-        if (stars == 0 && xp == 0) return;
-        if (rewardRepo.existsByUserIdAndRewardKey(userId, key)) return;
+    private boolean grantOnce(UUID userId, Set<String> existingKeys, String key, String source, int stars, int xp, String desc) {
+        if (stars == 0 && xp == 0) return false;
+        if (existingKeys.contains(key)) return false;
         RewardTransaction tx = new RewardTransaction();
         tx.setUserId(userId);
         tx.setRewardKey(key);
@@ -220,6 +231,8 @@ public class GamificationService {
         tx.setXpDelta(xp);
         tx.setDescription(desc);
         rewardRepo.save(tx);
+        existingKeys.add(key);
+        return true;
     }
 
     @Transactional(readOnly = true)

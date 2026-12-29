@@ -10,8 +10,10 @@ spring:
     properties:
       hibernate:
         format_sql: false
+        order_inserts: true
         jdbc:
           time_zone: UTC
+          batch_size: 25
   flyway:
     enabled: true
     baseline-on-migrate: true

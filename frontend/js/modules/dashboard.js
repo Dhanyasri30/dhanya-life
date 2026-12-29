@@ -277,7 +277,7 @@ export async function renderDashboard(container) {
         <!-- Build Roadmap -->
         <div class="card">
           <div class="card-header">
-            <div><h2 class="card-title">DHANYA Platform Roadmap</h2><p class="card-subtitle">All 10 Phases Complete · Backend API: ${escapeHtml(state.apiHealth?.status || 'UP')} (${escapeHtml(state.apiHealth?.profile || 'dev')})</p></div>
+            <div><h2 class="card-title">DHANYA Platform Roadmap</h2><p class="card-subtitle">All 10 Phases Complete · Backend API: ${escapeHtml(state.apiHealth?.status || 'Connected')}${state.apiHealth?.profile ? ` (${escapeHtml(state.apiHealth.profile)})` : ''}</p></div>
           </div>
           <div class="phase-list">${phaseCards}</div>
         </div>

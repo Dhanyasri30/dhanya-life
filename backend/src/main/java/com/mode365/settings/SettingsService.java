@@ -57,16 +57,33 @@ public class SettingsService {
 
     @Transactional
     public SettingsDtos.SettingsResponse getSettings(UUID userId) {
+        // Fast path for existing users: avoids extra users SELECT and duplicate settings/notification queries
+        var existingSettings = settingsRepository.findByUserId(userId);
+        var existingNotifs = notificationRepository.findByUserId(userId);
+        if (existingSettings.isPresent() && existingNotifs.isPresent()) {
+            return toResponse(existingSettings.get(), existingNotifs.get());
+        }
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> ApiException.notFound("User not found."));
-        ensureDefaultsForUser(user);
-        UserSettings s = getOrThrowSettings(userId);
-        NotificationPreferences n = getOrThrowNotifications(userId);
+        UserSettings s = existingSettings.orElseGet(() -> {
+            UserSettings ns = new UserSettings();
+            ns.setUser(user);
+            return settingsRepository.save(ns);
+        });
+        NotificationPreferences n = existingNotifs.orElseGet(() -> {
+            NotificationPreferences nn = new NotificationPreferences();
+            nn.setUser(user);
+            return notificationRepository.save(nn);
+        });
         return toResponse(s, n);
     }
 
     @Transactional
     public SettingsDtos.ThemeDto getTheme(UUID userId) {
+        var existingSettings = settingsRepository.findByUserId(userId);
+        if (existingSettings.isPresent()) {
+            return SettingsDtos.ThemeDto.from(existingSettings.get());
+        }
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> ApiException.notFound("User not found."));
         ensureDefaultsForUser(user);

@@ -178,6 +178,7 @@
           <button type="submit" id="register-submit" class="btn btn-primary" style="width:100%;margin-top:4px;height:44px;font-size:0.95rem;">
             Create Account
           </button>
+          <p id="register-status-hint" class="hidden" style="text-align:center;font-size:0.82rem;color:var(--text-secondary);margin:0;"></p>
         </form>
 
         <p class="dhanya-auth-footer">
@@ -286,10 +287,30 @@
       }
       if (!valid) return;
 
+      const statusHint = document.getElementById('register-status-hint');
       submitBtn.disabled = true;
       submitBtn.innerHTML = '<span class="spinner"></span><span>Creating account...</span>';
+      if (statusHint) {
+        statusHint.textContent = '';
+        statusHint.classList.add('hidden');
+      }
+      const wakeTimer1 = setTimeout(() => {
+        if (statusHint) {
+          statusHint.textContent = 'Waking up DHANYA server... please wait a moment.';
+          statusHint.classList.remove('hidden');
+        }
+      }, 3500);
+      const wakeTimer2 = setTimeout(() => {
+        if (statusHint) {
+          statusHint.textContent = 'First request after idle sleep can take up to 50 seconds on Render free tier.';
+          statusHint.classList.remove('hidden');
+        }
+      }, 10000);
       try {
-        const res = await api.post('/api/auth/register', { displayName, email, password }, { skipAuth: true });
+        const res = await api.post('/api/auth/register', { displayName, email, password }, { skipAuth: true, timeoutMs: 60000 });
+        if (!res || !res.token || !res.user) {
+          throw new Error('Registration response was incomplete. Please try again.');
+        }
         setToken(res.token);
         if (res.settings && res.settings.theme) {
           saveCachedTheme(res.settings.theme);
@@ -306,6 +327,9 @@
         }
         setError(err.message || 'Unable to create your account.');
       } finally {
+        clearTimeout(wakeTimer1);
+        clearTimeout(wakeTimer2);
+        if (statusHint) statusHint.classList.add('hidden');
         submitBtn.disabled = false;
         submitBtn.innerHTML = 'Create Account';
       }

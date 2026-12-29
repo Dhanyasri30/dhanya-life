@@ -18,6 +18,8 @@ const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_BYTES = 10 * 1024 * 1024;
 let cachedPhotoUrl = null;
 let cachedBlobUrl = null;
+let inFlightPhotoUrl = null;
+let inFlightPhotoPromise = null;
 
 export function invalidateProfilePhotoCache() {
   if (cachedBlobUrl) {
@@ -25,6 +27,8 @@ export function invalidateProfilePhotoCache() {
   }
   cachedPhotoUrl = null;
   cachedBlobUrl = null;
+  inFlightPhotoUrl = null;
+  inFlightPhotoPromise = null;
 }
 
 export async function hydrateAvatarImages(root = document) {
@@ -32,18 +36,32 @@ export async function hydrateAvatarImages(root = document) {
   const imgs = root.querySelectorAll('img[data-profile-avatar]');
   if (!imgs.length || !user.profilePictureUrl) return;
 
-  if (cachedPhotoUrl !== user.profilePictureUrl || !cachedBlobUrl) {
-    try {
-      const blob = await api.fetchBlob(user.profilePictureUrl);
-      if (cachedBlobUrl) { try { URL.revokeObjectURL(cachedBlobUrl); } catch {} }
-      cachedBlobUrl = URL.createObjectURL(blob);
-      cachedPhotoUrl = user.profilePictureUrl;
-    } catch {
-      return;
+  const targetUrl = user.profilePictureUrl;
+  if (cachedPhotoUrl !== targetUrl || !cachedBlobUrl) {
+    if (inFlightPhotoUrl !== targetUrl || !inFlightPhotoPromise) {
+      inFlightPhotoUrl = targetUrl;
+      inFlightPhotoPromise = api.fetchBlob(targetUrl)
+        .then((blob) => {
+          // Ignore stale response if cache was invalidated while in flight
+          if (inFlightPhotoUrl !== targetUrl) return null;
+          if (cachedBlobUrl) { try { URL.revokeObjectURL(cachedBlobUrl); } catch {} }
+          cachedBlobUrl = URL.createObjectURL(blob);
+          cachedPhotoUrl = targetUrl;
+          return cachedBlobUrl;
+        })
+        .catch(() => null)
+        .finally(() => {
+          if (inFlightPhotoUrl === targetUrl) {
+            inFlightPhotoUrl = null;
+            inFlightPhotoPromise = null;
+          }
+        });
     }
+    const resolved = await inFlightPhotoPromise;
+    if (!resolved) return;
   }
   imgs.forEach((img) => {
-    if (img.isConnected) img.src = cachedBlobUrl;
+    if (img.isConnected && cachedBlobUrl) img.src = cachedBlobUrl;
   });
 }
 

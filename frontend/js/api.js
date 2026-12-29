@@ -1,7 +1,7 @@
 import { API_BASE_URL, IS_LOCAL_HOST } from './config.js';
 
 const TOKEN_KEY = 'mode365_auth_token';
-const DEFAULT_TIMEOUT_MS = 10000;
+const DEFAULT_TIMEOUT_MS = 60000;
 
 export function getToken() {
   try {
@@ -38,7 +38,7 @@ async function fetchWithTimeout(url, init, timeoutMs = DEFAULT_TIMEOUT_MS) {
     return await fetch(url, { ...init, signal: controller.signal });
   } catch (err) {
     if (err && err.name === 'AbortError') {
-      throw new ApiClientError('Request timed out. The backend server may be offline or waking up.', 504);
+      throw new ApiClientError('Request timed out. The backend server may be waking up (first request can take ~50s) or offline.', 504);
     }
     throw new ApiClientError('Unable to reach the server. Please check your connection or API URL.', 0);
   } finally {
@@ -120,7 +120,7 @@ async function upload(method, path, formData) {
     method,
     headers,
     body: formData
-  }, 30000);
+  }, 60000);
 
   const contentType = res.headers.get('content-type') || '';
   const data = contentType.includes('application/json') ? await res.json().catch(() => null) : null;
@@ -141,7 +141,7 @@ async function fetchBlob(path) {
   const headers = {};
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
-  const res = await fetchWithTimeout(`${API_BASE_URL}${path}`, { method: 'GET', headers }, 20000);
+  const res = await fetchWithTimeout(`${API_BASE_URL}${path}`, { method: 'GET', headers }, 45000);
   if (!res.ok) {
     throw new ApiClientError(`Could not load media (${res.status})`, res.status);
   }

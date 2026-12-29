@@ -27,7 +27,7 @@ export async function loadSession() {
     return { session: null, redirected, reason: 'unauthenticated' };
   }
   try {
-    const session = await api.get('/api/auth/me', { noRedirect: true, timeoutMs: 8000 });
+    const session = await api.get('/api/auth/me', { noRedirect: true, timeoutMs: 60000 });
     if (!session || !session.user) {
       throw new Error('Invalid session payload.');
     }

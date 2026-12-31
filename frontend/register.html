@@ -209,6 +209,11 @@
       navigator.serviceWorker.register('/service-worker.js', { updateViaCache: 'none' }).catch(() => {});
     }
 
+    // Quietly pre-warm backend while user fills out the registration form
+    const prewarmController = new AbortController();
+    api.get('/api/health', { skipAuth: true, noRedirect: true, timeoutMs: 60000, signal: prewarmController.signal })
+      .catch(() => {});
+
     const themeBtn = document.getElementById('auth-theme-toggle');
     const syncThemeBtn = () => {
       const dark = document.documentElement.getAttribute('data-theme') !== 'light';
@@ -287,6 +292,7 @@
       }
       if (!valid) return;
 
+      prewarmController.abort();
       const statusHint = document.getElementById('register-status-hint');
       submitBtn.disabled = true;
       submitBtn.innerHTML = '<span class="spinner"></span><span>Creating account...</span>';

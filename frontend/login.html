@@ -198,7 +198,8 @@
       navigator.serviceWorker.register('/service-worker.js', { updateViaCache: 'none' }).catch(() => {});
     }
 
-    // Non-blocking session check — login form ALWAYS renders and stays usable even if API is unreachable
+    // Non-blocking session check or silent backend wake-up while user types
+    // Login form ALWAYS renders instantly and stays usable even if API is waking up
     const sessionCheckController = new AbortController();
     if (getToken()) {
       api.get('/api/auth/me', { noRedirect: true, timeoutMs: 8000, signal: sessionCheckController.signal })
@@ -209,6 +210,9 @@
         .catch((err) => {
           if (err && (err.status === 401 || err.status === 403)) setToken(null);
         });
+    } else {
+      api.get('/api/health', { skipAuth: true, noRedirect: true, timeoutMs: 60000, signal: sessionCheckController.signal })
+        .catch(() => {});
     }
 
     const themeBtn = document.getElementById('auth-theme-toggle');
